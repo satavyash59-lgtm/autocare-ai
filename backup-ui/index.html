@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0A0C10">
+    <title>AutoCare — Vehicle Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">A</div>
+            <div class="brand-details">
+                <div class="brand-name">AutoCare</div>
+                <div class="agent-version">AGENT <span>v2.4</span></div>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <a href="#dashboard" class="nav-link active">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="8" height="7" rx="1"/></svg>
+                <span>Overview</span>
+                <span class="nav-shortcut">01</span>
+            </a>
+
+            <a href="#vehicles" class="nav-link">
+                <svg viewBox="0 0 24 24"><path d="M5 17h14l1-6-2-5H6l-2 5 1 6Z"/><path d="M4 12h16M7 17v2m10-2v2M7 8l-1-2m11 2 1-2"/><circle cx="7.5" cy="13.5" r=".8"/><circle cx="16.5" cy="13.5" r=".8"/></svg>
+                <span>Garage</span>
+                <span class="nav-shortcut">02</span>
+            </a>
+
+            <a href="#assistant" class="nav-link">
+                <svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>
+                <span>Diagnostics & Agent</span>
+            </a>
+
+            <a href="#reminders" class="nav-link">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"/></svg>
+                <span>Service Schedule</span>
+            </a>
+
+            <a href="#booking" class="nav-link">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 2v4m8-4v4M4 9h16"/><path d="m9 15 2 2 4-4"/></svg>
+                <span>Bookings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-indicator">
+                <span class="live-dot"></span>
+                <span>ALL SYSTEMS OPERATIONAL</span>
+            </div>
+
+            <div class="system-details">
+                <span>Telemetry Synced</span>
+                <span class="system-value">Engine Ready</span>
+            </div>
+
+            <div class="sidebar-footer">
+                AUTOCARE INTELLIGENCE
+                <span>BUILD 2.4.0</span>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-button" id="menuButton" aria-label="Toggle navigation">
+                    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+
+                <div>
+                    <div class="breadcrumb">WORKSPACE <span>/</span> OVERVIEW</div>
+                    <h1>Vehicle Intelligence</h1>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="connection-status">
+                    <span class="live-dot"></span>
+                    SYSTEM LIVE
+                </div>
+
+                <div class="profile-avatar">YS</div>
+            </div>
+        </header>
+
+
+        <!-- OVERVIEW -->
+        <section id="dashboard" class="page-section active">
+
+            <!-- COMMAND BAR -->
+            <div class="command-section">
+
+                <div class="command-box">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+
+                    <input
+                        type="text"
+                        id="agentCommand"
+                        placeholder="Ask AutoCare Agent to diagnose warning codes, forecast maintenance, or schedule service..."
+                    >
+
+                    <span class="keyboard-shortcut">⌘ K</span>
+                </div>
+
+                <div class="quick-actions">
+                    <span class="quick-label">QUICK ACTIONS</span>
+
+                    <button class="quick-chip" data-prompt="Help me decode an OBD-II fault code.">
+                        Decode OBD-II / Warning Light
+                    </button>
+
+                    <button class="quick-chip" data-prompt="Predict my next vehicle service based on my mileage.">
+                        Predict Next Service
+                    </button>
+
+                    <button class="quick-chip" data-prompt="Help me compare local vehicle service centers.">
+                        Compare Service Centers
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- TELEMETRY -->
+            <div class="telemetry-strip">
+
+                <div class="metric-cell">
+                    <div class="metric-heading">
+                        <span>ACTIVE VEHICLES</span>
+                        <span class="metric-indicator">01</span>
+                    </div>
+                    <div class="metric-value" id="vehicleCount">0</div>
+                    <div class="metric-caption">Registered in garage</div>
+                </div>
+
+                <div class="metric-cell">
+                    <div class="metric-heading">
+                        <span>UPCOMING MAINTENANCE</span>
+                        <span class="metric-indicator amber">02</span>
+                    </div>
+                    <div class="metric-value" id="reminderCount">0</div>
+                    <div class="metric-caption">Service attention required</div>
+                </div>
+
+                <div class="metric-cell">
+                    <div class="metric-heading">
+                        <span>OPEN BOOKINGS</span>
+                        <span class="metric-indicator green">03</span>
+                    </div>
+                    <div class="metric-value" id="bookingCount">0</div>
+                    <div class="metric-caption">Appointment requests</div>
+                </div>
+
+            </div>
+
+
+            <!-- TWO COLUMN WORKSPACE -->
+            <div class="workspace-grid">
+
+                <!-- LEFT COLUMN -->
+                <div class="primary-column">
+
+                    <div class="section-header">
+                        <div>
+                            <div class="section-overline">VEHICLE MANAGEMENT</div>
+                            <h2>Garage Overview</h2>
+                        </div>
+
+                        <button class="text-action" data-target="vehicles">
+                            Open Garage →
+                        </button>
+                    </div>
+
+
+                    <!-- VEHICLE TABLE -->
+                    <div class="data-table-wrapper">
+
+                        <div class="table-heading">
+                            <span>REGISTERED VEHICLES</span>
+                            <span class="table-meta">LIVE TELEMETRY</span>
+                        </div>
+
+                        <table class="vehicle-table">
+                            <thead>
+                                <tr>
+                                    <th>VEHICLE</th>
+                                    <th>ODOMETER</th>
+                                    <th>HEALTH</th>
+                                    <th>NEXT INTERVAL</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="vehicleTableBody">
+                                <tr>
+                                    <td colspan="4" class="table-empty">
+                                        <div class="empty-wireframe">
+                                            <div class="empty-symbol">+</div>
+                                            <div>No vehicle telemetry available</div>
+                                            <span>Register a vehicle to initialize your garage.</span>
+                                            <button class="text-action" data-target="vehicles">
+                                                + Register Vehicle
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+
+                    <!-- DIAGNOSTIC SUMMARY -->
+                    <div class="section-header diagnostic-heading">
+                        <div>
+                            <div class="section-overline">SYSTEM INTELLIGENCE</div>
+                            <h2>Recent Activity</h2>
+                        </div>
+                    </div>
+
+                    <div class="activity-panel">
+                        <div class="activity-row">
+                            <div class="activity-icon">
+                                <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg>
+                            </div>
+                            <div class="activity-content">
+                                <strong>AutoCare Agent initialized</strong>
+                                <span>Vehicle intelligence system ready</span>
+                            </div>
+                            <span class="activity-time">SYSTEM</span>
+                        </div>
+
+                        <div class="activity-row">
+                            <div class="activity-icon">
+                                <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8m-8 4h5"/></svg>
+                            </div>
+                            <div class="activity-content">
+                                <strong>Telemetry monitoring active</strong>
+                                <span>Waiting for vehicle registration</span>
+                            </div>
+                            <span class="activity-time">READY</span>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT COLUMN: AI AGENT -->
+                <aside class="agent-workspace" id="agentWorkspace">
+
+                    <div class="agent-header">
+                        <div>
+                            <div class="section-overline">INTELLIGENCE ENGINE</div>
+                            <h2>Agent Workspace</h2>
+                        </div>
+
+                        <div class="agent-live">
+                            <span class="live-dot"></span>
+                            ACTIVE
+                        </div>
+                    </div>
+
+
+                    <div class="agent-identity">
+                        <div class="agent-avatar">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 3v3m0 12v3M3 12h3m12 0h3"/>
+                                <circle cx="12" cy="12" r="6"/>
+                                <circle cx="12" cy="12" r="2"/>
+                            </svg>
+                        </div>
+
+                        <div>
+                            <strong>AutoCare Agent</strong>
+                            <span>Google ADK · Gemini</span>
+                        </div>
+                    </div>
+
+
+                    <div class="execution-heading">
+                        <span>EXECUTION TRACE</span>
+                        <span>LIVE LOG</span>
+                    </div>
+
+                    <div class="execution-log" id="executionLog">
+                        <div class="log-entry">
+                            <span class="log-time">12:00:01</span>
+                            <span class="log-dot success"></span>
+                            <div>
+                                <strong>agent.initialize()</strong>
+                                <p>Agent runtime initialized</p>
+                            </div>
+                        </div>
+
+                        <div class="log-entry">
+                            <span class="log-time">12:00:02</span>
+                            <span class="log-dot success"></span>
+                            <div>
+                                <strong>telemetry.connect()</strong>
+                                <p>Waiting for vehicle data</p>
+                            </div>
+                        </div>
+
+                        <div class="log-entry">
+                            <span class="log-time">12:00:03</span>
+                            <span class="log-dot idle"></span>
+                            <div>
+                                <strong>agent.await_input()</strong>
+                                <p>Ready for user instructions</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="agent-conversation-heading">
+                        <span>CONVERSATION</span>
+                        <span class="conversation-state">READY</span>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message assistant-message">
+                            <div class="message-label">AUTOCARE AGENT</div>
+                            <p>
+                                Vehicle intelligence systems are online.
+                                Provide your mileage, a warning light, or
+                                a maintenance question to begin.
+                            </p>
+                        </div>
+                    </div>
+
+
+                    <form id="chatForm" class="chat-input-area">
+                        <input
+                            id="chatInput"
+                            type="text"
+                            placeholder="Send an instruction..."
+                            autocomplete="off"
+                            required
+                        >
+
+                        <button type="submit" aria-label="Send message">
+                            <svg viewBox="0 0 24 24"><path d="m5 12 14-7-5 14-3-6-6-1Z"/><path d="m11 13 4-4"/></svg>
+                        </button>
+                    </form>
+
+                    <div class="agent-footer">
+                        RESPONSES GENERATED BY AUTOCARE AI
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+
+        <!-- GARAGE -->
+        <section id="vehicles" class="page-section">
+
+            <div class="page-title">
+                <div>
+                    <div class="section-overline">VEHICLE MANAGEMENT</div>
+                    <h2>Garage</h2>
+                    <p>Manage registered vehicles and their telemetry.</p>
+                </div>
+            </div>
+
+            <div class="form-panel">
+                <div class="panel-title">
+                    <h3>Register Vehicle</h3>
+                    <span>VEHICLE PROFILE</span>
+                </div>
+
+                <form id="vehicleForm" class="form-grid">
+
+                    <div class="form-group">
+                        <label for="vehicleName">Vehicle Name</label>
+                        <input id="vehicleName" type="text" placeholder="e.g. Honda City" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vehicleNumber">Registration Number</label>
+                        <input id="vehicleNumber" type="text" placeholder="MH15AB1234" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vehicleModel">Model / Year</label>
+                        <input id="vehicleModel" type="text" placeholder="2022 Petrol" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="currentKm">Current Odometer (km)</label>
+                        <input id="currentKm" type="number" min="0" placeholder="12000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastServiceKm">Last Service (km)</label>
+                        <input id="lastServiceKm" type="number" min="0" placeholder="8000" required>
+                    </div>
+
+                    <button type="submit" class="primary-button">Register Vehicle</button>
+
+                </form>
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <div class="section-overline">YOUR FLEET</div>
+                    <h2>Registered Vehicles</h2>
+                </div>
+            </div>
+
+            <div id="vehicleList" class="vehicle-list"></div>
+
+        </section>
+
+
+        <!-- AI DIAGNOSTICS -->
+        <section id="assistant" class="page-section">
+
+            <div class="page-title">
+                <div>
+                    <div class="section-overline">GOOGLE ADK · GEMINI</div>
+                    <h2>Diagnostics & Agent</h2>
+                    <p>Vehicle troubleshooting and maintenance intelligence.</p>
+                </div>
+            </div>
+
+            <div class="diagnostics-panel">
+
+                <div class="diagnostics-info">
+                    <div class="agent-avatar large-avatar">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="8"/>
+                            <path d="M12 8v8m-4-4h8"/>
+                        </svg>
+                    </div>
+
+                    <h3>AutoCare Diagnostic Engine</h3>
+
+                    <p>
+                        Ask about warning lights, calculate service intervals,
+                        or get preventive maintenance guidance.
+                    </p>
+
+                    <div class="diagnostic-tools">
+                        <div><span class="live-dot"></span> calculate_service_due()</div>
+                        <div><span class="live-dot"></span> explain_warning_light()</div>
+                    </div>
+                </div>
+
+                <div class="diagnostics-chat">
+                    <div class="chat-messages diagnostics-messages" id="diagnosticsMessages">
+                        <div class="message assistant-message">
+                            <div class="message-label">AUTOCARE AGENT</div>
+                            <p>
+                                Diagnostics engine ready. Ask a vehicle-related
+                                question to begin.
+                            </p>
+                        </div>
+                    </div>
+
+                    <form id="diagnosticsForm" class="chat-input-area">
+                        <input id="diagnosticsInput" type="text" placeholder="Describe your vehicle issue..." required>
+                        <button type="submit" aria-label="Send diagnostic request">
+                            <svg viewBox="0 0 24 24"><path d="m5 12 14-7-5 14-3-6-6-1Z"/></svg>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SERVICE SCHEDULE -->
+        <section id="reminders" class="page-section">
+
+            <div class="page-title">
+                <div>
+                    <div class="section-overline">PREVENTIVE MAINTENANCE</div>
+                    <h2>Service Schedule</h2>
+                    <p>Monitor service intervals and maintenance requirements.</p>
+                </div>
+            </div>
+
+            <div id="reminderList" class="schedule-list">
+                <div class="empty-wireframe">
+                    No service data available.
+                    <span>Register a vehicle to calculate its service interval.</span>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- BOOKINGS -->
+        <section id="booking" class="page-section">
+
+            <div class="page-title">
+                <div>
+                    <div class="section-overline">SERVICE MANAGEMENT</div>
+                    <h2>Bookings</h2>
+                    <p>Create and manage vehicle service requests.</p>
+                </div>
+            </div>
+
+            <div class="form-panel">
+
+                <div class="panel-title">
+                    <h3>New Service Request</h3>
+                    <span>APPOINTMENT DETAILS</span>
+                </div>
+
+                <form id="bookingForm" class="form-grid">
+
+                    <div class="form-group">
+                        <label for="bookingVehicle">Vehicle Registration</label>
+                        <input id="bookingVehicle" type="text" placeholder="MH15AB1234" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="serviceType">Service Type</label>
+                        <select id="serviceType" required>
+                            <option value="">Select service</option>
+                            <option value="General Service">General Service</option>
+                            <option value="Oil Change">Oil Change</option>
+                            <option value="Brake Inspection">Brake Inspection</option>
+                            <option value="Engine Diagnosis">Engine Diagnosis</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookingDate">Preferred Date</label>
+                        <input id="bookingDate" type="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookingNotes">Additional Details</label>
+                        <textarea id="bookingNotes" rows="3" placeholder="Describe the service required"></textarea>
+                    </div>
+
+                    <button type="submit" class="primary-button">Submit Request</button>
+
+                </form>
+
+            </div>
+
+            <div class="section-header">
+                <div>
+                    <div class="section-overline">APPOINTMENT HISTORY</div>
+                    <h2>Service Requests</h2>
+                </div>
+            </div>
+
+            <div id="bookingList" class="schedule-list"></div>
+
+        </section>
+
+
+        <footer class="main-footer">
+            <span>AUTOCARE INTELLIGENCE PLATFORM</span>
+            <span>AGENT v2.4 · ALL SYSTEMS OPERATIONAL</span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
