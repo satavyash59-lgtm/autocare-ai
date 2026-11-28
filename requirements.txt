@@ -1,0 +1,7 @@
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+google-adk==2.15.1
+google-genai==2.34.0
+python-dotenv==1.2.4
+pydantic==2.14.4
+boto3==1.44.12
