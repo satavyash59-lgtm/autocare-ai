@@ -4,7 +4,7 @@ pipeline {
     options {
         timestamps()
         disableConcurrentBuilds()
-        timeout(time: 20, unit: 'MINUTES')
+        timeout(time: 25, unit: 'MINUTES')
     }
 
     environment {
@@ -12,6 +12,10 @@ pipeline {
         AWS_ACCOUNT_ID = '970076635352'
         ECR_REPOSITORY = 'autocare-ai'
         ECR_URI = '970076635352.dkr.ecr.ap-south-1.amazonaws.com/autocare-ai'
+
+        EC2_HOST = '43.204.140.65'
+        EC2_USER = 'ubuntu'
+        SSH_KEY = '/var/lib/jenkins/.ssh/autocare_jenkins_deploy'
     }
 
     stages {
@@ -78,11 +82,105 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to AWS EC2') {
+            steps {
+                sh '''
+                    set -e
+
+                    ssh -i "$SSH_KEY" \
+                      -o BatchMode=yes \
+                      -o StrictHostKeyChecking=yes \
+                      "$EC2_USER@$EC2_HOST" \
+                      "bash -s -- '$BUILD_NUMBER' '$ECR_URI' '$AWS_REGION'" <<'REMOTE'
+
+                    set -euo pipefail
+
+                    IMAGE_TAG="$1"
+                    ECR_URI="$2"
+                    AWS_REGION="$3"
+
+                    IMAGE="$ECR_URI:$IMAGE_TAG"
+
+                    echo "Logging in to Amazon ECR..."
+
+                    aws ecr get-login-password \
+                      --region "$AWS_REGION" \
+                    | sudo docker login \
+                      --username AWS \
+                      --password-stdin "$ECR_URI"
+
+                    echo "Pulling deployment image..."
+
+                    sudo docker pull "$IMAGE"
+
+                    echo "Retrieving Gemini API key from Secrets Manager..."
+
+                    SECRET_STRING="$(aws secretsmanager get-secret-value \
+                      --secret-id autocare/gemini-api-key \
+                      --region "$AWS_REGION" \
+                      --query SecretString \
+                      --output text)"
+
+                    GOOGLE_API_KEY="$(printf '%s' "$SECRET_STRING" | python3 -c '
+import json
+import sys
+
+value = sys.stdin.read()
+
+try:
+    data = json.loads(value)
+    if isinstance(data, dict):
+        value = data.get("GOOGLE_API_KEY", value)
+except json.JSONDecodeError:
+    pass
+
+print(value)
+')"
+
+                    if [ -z "$GOOGLE_API_KEY" ]; then
+                        echo "Gemini API key could not be retrieved."
+                        exit 1
+                    fi
+
+                    echo "Replacing previous application container..."
+
+                    sudo docker rm -f autocare-container 2>/dev/null || true
+
+                    sudo docker run -d \
+                      --name autocare-container \
+                      --restart unless-stopped \
+                      -p 80:8000 \
+                      -e GOOGLE_API_KEY="$GOOGLE_API_KEY" \
+                      -e AWS_DEFAULT_REGION="$AWS_REGION" \
+                      "$IMAGE"
+
+                    unset GOOGLE_API_KEY SECRET_STRING
+
+                    echo "Checking application health..."
+
+                    for attempt in $(seq 1 20); do
+                        if curl -fsS http://localhost/health >/dev/null; then
+                            echo "AutoCare AI deployment successful!"
+                            exit 0
+                        fi
+
+                        sleep 3
+                    done
+
+                    echo "Deployment health check failed."
+                    sudo docker logs --tail 50 autocare-container
+                    exit 1
+
+REMOTE
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'AutoCare AI successfully pushed to Amazon ECR!'
+            echo 'AutoCare AI successfully built, pushed and deployed to AWS EC2!'
         }
 
         failure {
