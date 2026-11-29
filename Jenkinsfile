@@ -13,7 +13,7 @@ pipeline {
         ECR_REPOSITORY = 'autocare-ai'
         ECR_URI = '970076635352.dkr.ecr.ap-south-1.amazonaws.com/autocare-ai'
 
-        EC2_HOST = '43.204.140.65'
+        EC2_HOST = '3.110.122.5'
         EC2_USER = 'ubuntu'
         SSH_KEY = '/var/lib/jenkins/.ssh/autocare_jenkins_deploy'
     }
