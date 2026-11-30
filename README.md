@@ -188,3 +188,4 @@ The objective of AutoCare AI is to demonstrate how AI agents, web application de
 Computer Engineering | Cloud & DevOps
 
 GitHub: [satavyash59-lgtm](https://github.com/satavyash59-lgtm)
+\nDeployment test: Elastic IP verified after EC2 reboot.
